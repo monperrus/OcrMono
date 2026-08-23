@@ -42,8 +42,10 @@ package `fonts-freefont-ttf`):
 
     python3 scripts/make_ocrmono.py --out fonts/OcrMono.ttf
 
-`fonts/OcrMono.ttf` is also committed directly, so you don't need FontForge
-just to use the font.
+The built `.ttf` is not committed to git — every push to `main` builds it
+fresh and attaches it to a [GitHub Release](../../releases) tagged with the
+commit's short SHA, so you can grab a ready-to-use binary without running
+FontForge yourself.
 
 ## Test
 
