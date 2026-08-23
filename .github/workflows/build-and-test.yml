@@ -1,0 +1,39 @@
+name: build-and-test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fontforge fonts-freefont-ttf gocr poppler-utils imagemagick
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Python dependencies
+        run: pip install reportlab pytest fontbakery
+
+      - name: Build OcrMono.ttf from upstream FreeMono
+        run: python3 scripts/make_ocrmono.py --out fonts/OcrMono.ttf
+
+      - name: fontbakery (advisory — OcrMono deliberately deviates from
+          normal glyph proportions, so this does not gate the build)
+        run: fontbakery check-universal fonts/OcrMono.ttf --loglevel WARN || true
+
+      - name: GOCR zero-error regression test
+        run: pytest tests/ -v
+
+      - name: Upload built font
+        uses: actions/upload-artifact@v4
+        with:
+          name: OcrMono.ttf
+          path: fonts/OcrMono.ttf
